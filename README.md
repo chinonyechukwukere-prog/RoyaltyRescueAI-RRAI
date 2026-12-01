@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/rrai-logo.png" alt="Royalty Rescue AI Logo" width="180" />
+</p>
+
 # Royalty Rescue AI (RRAI)
 
 **AI-Assisted Emergency Medical Response Coordination for Nigeria**
@@ -13,6 +17,7 @@
 |---|---|
 | **Production (IBM Cloud Code Engine)** | https://rrai-app.2hfsmhi5lmr6.us-east.codeengine.appdomain.cloud |
 | **GitHub Repository** | https://github.com/chinonyechukwukere-prog/RoyaltyRescueAI-RRAI |
+| **Competition Presentation (PPTX)** | [Download RRAI-Competition-Presentation.pptx](docs/RRAI-Competition-Presentation.pptx) |
 
 > **⚠ Prototype notice:** All patients, hospitals, incidents, ambulance units, and organizations in this application are entirely fictional and are clearly labeled as such throughout the interface. This prototype does not connect to live emergency services, real hospitals, or Nigeria's 112 infrastructure.
 
