@@ -42,8 +42,16 @@ export async function POST(request: NextRequest) {
   const action = url.pathname.endsWith("logout") ? "logout" : "login";
 
   if (action === "logout") {
-    // Logout is stateless on the server — just confirm to the client
-    return NextResponse.json({ message: "Signed out." });
+    const logoutResponse = NextResponse.json({ message: "Signed out." });
+    // Clear the session cookie on logout
+    logoutResponse.cookies.set("rrai_session", "", {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      maxAge: 0,
+      path: "/",
+    });
+    return logoutResponse;
   }
 
   let body: { email: string; password: string };
@@ -81,7 +89,7 @@ export async function POST(request: NextRequest) {
   const jwtPayload = decodeJwtPayload(data.session.access_token);
   const appMeta = jwtPayload?.app_metadata as Record<string, string> | undefined;
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     access_token: data.session.access_token,
     user: {
       id: data.user?.id,
@@ -91,4 +99,18 @@ export async function POST(request: NextRequest) {
       hospital_id: appMeta?.hospital_id ?? null,
     },
   });
+
+  // Set HttpOnly session cookie so edge middleware can verify the session
+  // without exposing the token to client-side JS via cookies.
+  // The token itself remains in sessionStorage for API calls.
+  response.cookies.set("rrai_session", data.session.access_token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    // Expire the cookie when the Supabase session expires (1 hour default)
+    maxAge: 60 * 60,
+    path: "/",
+  });
+
+  return response;
 }
