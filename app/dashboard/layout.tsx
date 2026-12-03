@@ -51,7 +51,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <header className="border-b border-border bg-white sticky top-0 z-10">
         <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-6">
-            <span className="text-sm font-bold text-primary">Royalty Rescue AI</span>
+            <Link href="/" className="text-sm font-bold text-primary hover:opacity-80 transition">
+              Royalty Rescue AI
+            </Link>
             <nav className="flex gap-4 text-sm">
               <Link
                 href="/dashboard"

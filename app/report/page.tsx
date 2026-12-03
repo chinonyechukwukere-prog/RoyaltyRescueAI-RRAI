@@ -33,13 +33,18 @@ export default function ReportPage() {
       {/* Header */}
       <header className="border-b border-border bg-white">
         <div className="mx-auto max-w-2xl px-4 py-4">
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm font-bold text-primary">
-              {tNav("siteName")}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              — {tNav("portalName")}
-            </span>
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="flex items-baseline gap-2">
+              <span className="text-sm font-bold text-primary">
+                {tNav("siteName")}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                — {tNav("portalName")}
+              </span>
+            </div>
+            <a href="/" className="text-xs text-muted-foreground hover:text-foreground transition">
+              ← Home
+            </a>
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground italic">
             {tNav("tagline")}
