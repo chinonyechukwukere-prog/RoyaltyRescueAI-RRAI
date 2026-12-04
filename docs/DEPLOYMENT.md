@@ -43,7 +43,7 @@ ibmcloud ce project select --name rrai-prototype
 | `WATSONX_PROJECT_ID` | watsonx.ai project ID (OA-2) |
 | `WATSONX_URL` | watsonx.ai regional endpoint (OA-2) |
 | `WEBHOOK_112_SECRET` | Shared secret for POST /api/webhooks/112 |
-| `OUTDATED_THRESHOLD_HOURS` | Hospital profile staleness threshold (default: 4) |
+| `OUTDATED_THRESHOLD_HOURS` | Hospital profile staleness threshold. **Production default: `4` hours.** See note below. |
 
 ---
 
@@ -132,13 +132,36 @@ Invoke-RestMethod -Method GET "$BASE/api/incidents" -ErrorAction SilentlyContinu
 
 ---
 
-## Outstanding Action OA-2 (watsonx.ai)
+## Competition Demo Configuration (Temporary — RRAI v1 / IBM AI Builders 2026)
 
-The copilot route (`POST /api/copilot/query`) returns validated hospital candidates with stub rationale until OA-2 is resolved. Once the Technical Lead confirms the model ID and endpoint:
+> ⚠️ **These settings apply only to the synthetic competition deployment. They must not be used in any production or pilot environment.**
 
-1. Add `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL` to `rrai-runtime-secrets`
-2. Update `app/api/copilot/query/route.ts` to call watsonx.ai with the confirmed model ID
-3. Redeploy: `ibmcloud ce application update --name rrai-app --image <new_image>`
+### Hospital Staleness Threshold
+
+The env var `OUTDATED_THRESHOLD_HOURS` controls how long a hospital's capability profile is considered current before it is flagged as `outdated` by the AI Copilot validation pipeline.
+
+| Setting | Value | Context |
+|---------|-------|---------|
+| **Source-code default** | `4` hours | Production / pilot — enforces frequent verified updates |
+| **Competition demo** | `720` hours (30 days) | Synthetic deployment only — prevents demo hospitals from expiring mid-review |
+
+The competition value (`720`) is set as a **literal env var** in Code Engine (not in the secret), so it overrides the source default without changing the codebase:
+
+```powershell
+ibmcloud ce application update --name rrai-app --env "OUTDATED_THRESHOLD_HOURS=720"
+```
+
+To restore the production default after the competition:
+
+```powershell
+ibmcloud ce application update --name rrai-app --env "OUTDATED_THRESHOLD_HOURS=4"
+```
+
+**Important:** Only hospitals with `status = confirmed` are subject to this threshold. Hospitals with `status` of `unavailable`, `pending_confirmation`, or `outdated` (explicitly set) are excluded by earlier validation checks and are unaffected by the threshold value.
+
+### IBM watsonx.ai (OA-2) — Resolved
+
+watsonx.ai integration with model `ibm/granite-4-h-small` (Granite 4.0) is active in the competition deployment. `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, and `WATSONX_URL` are stored in `rrai-runtime-secrets` on Code Engine. The copilot route (`POST /api/copilot/query`) returns `watsonx_status: "called"` for incidents with eligible hospital candidates.
 
 ---
 

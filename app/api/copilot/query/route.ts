@@ -81,9 +81,15 @@ function checkHospitalEligibility(
   }
 
   // Check 5: not outdated (last_verified_at within threshold)
+  // Threshold resolution order: OUTDATED_THRESHOLD_HOURS env var → DB column → hardcoded default of 4.
+  // The env var allows the competition deployment to extend the threshold without altering the DB.
   if (profile.last_verified_at) {
     const verifiedAt = new Date(profile.last_verified_at).getTime();
-    const thresholdMs = (profile.outdated_threshold_hours ?? 4) * 60 * 60 * 1000;
+    const envHours = process.env.OUTDATED_THRESHOLD_HOURS
+      ? parseInt(process.env.OUTDATED_THRESHOLD_HOURS, 10)
+      : NaN;
+    const thresholdHours = !isNaN(envHours) ? envHours : (profile.outdated_threshold_hours ?? 4);
+    const thresholdMs = thresholdHours * 60 * 60 * 1000;
     if (Date.now() - verifiedAt > thresholdMs) {
       return { eligible: false, reason: "outdated" };
     }
